@@ -71,11 +71,84 @@ Every number reported in the paper is printed in the outputs of the notebooks, w
 
 The exact definition of each feature is given in the appendix of the paper.
 
+## Leakage-resistant features for your own addresses
+
+`notebooks/leakage_resistant_features.py` computes the 55 address-level features for any list of Bitcoin addresses, using
+only the transactions of each address up to a cap block. The feature definitions are those of notebook `02`.
+
+It needs the ledger files written by notebook `00` in `data/processed/`. The notebooks `01` to `05` are not required,
+except for the scope `elliptic`, which also needs the files of notebook `01`.
+
+### Usage
+
+Run from the repository root.
+
+```bash
+python notebooks/leakage_resistant_features.py \
+    --addresses my_addresses.csv \
+    --cutoff-block 457734 \
+    --out my_features.parquet
+```
+
+### Input
+
+A CSV file with a column `address`.
+
+| Column | Required | Meaning |
+|---|---|---|
+| `address` | yes | Bitcoin address |
+| `cap_block` | no | Last block whose transactions may be used for this address |
+| any other, for example `label` | no | Copied to the output unchanged |
+
+Labels are not needed to compute the features.
+
+### The cap
+
+The cap is what makes the features leakage-resistant. The features of an address use no transaction after its cap.
+
+- An address uses its own `cap_block` if the file gives one.
+- Otherwise it uses `--cutoff-block`.
+- With neither, all its transactions are used, which gives lifetime features.
+
+For a temporal evaluation, set the cap of every training address to the last block of the training period, and the cap of
+every test address to the block at which it is scored.
+
+### Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--scope ledger` | default | Uses all transactions of the address in the ledger |
+| `--scope elliptic` | | Uses only the transactions of the Elliptic dataset, as in the paper |
+| `--first-block N` | none | Ignores transactions before block `N`, so the features describe the block range from `N` to the cap |
+| `--transactions FILE` | none | CSV file with a column `tx_hash`. Only these transactions are used, for example those sampled by another dataset |
+| `--step-length L` | 2016 | Blocks per time step for the scope `ledger` |
+| `--data DIR` | `data/processed` | Folder with the ledger files |
+| `--threads`, `--memory-limit` | all cores, no limit | DuckDB settings |
+
+### Output
+
+- The output file, `.parquet` or `.csv`, with one row per address. It holds `address`, `addrID`, `cap_block`, the
+  copied input columns, and the 55 features.
+- A second file with the suffix `_missing.csv`. It lists the addresses without features and the reason, either
+  `not in the ledger` or `no transaction up to the cap`.
+
+### Scopes and comparability
+
+The released Elliptic++ features, and the leakage-resistant features of this repository, are computed from the
+transactions of the Elliptic dataset only. The scope `elliptic` reproduces them. The scope `ledger` applies the same 55
+definitions to all transactions of an address, so its values are not comparable with those of Elliptic++.
+
+One feature depends on the definition of a time step. In the scope `elliptic`, `num_timesteps_appeared_in` counts the 49
+Elliptic time steps. In the scope `ledger` it counts periods of `--step-length` blocks. The default of 2,016 blocks is
+close to the distance between two Elliptic time steps.
+
+The ledger ends in early 2020. The script prints its last block. Addresses and transactions after it are not covered.
+
+
 ## Licence
 
 The code is released under the MIT licence (`LICENSE`). The recomputed features are released under CC BY 4.0. The ledger data come from the Kondor release, published under CC0 on Dryad. The licit and illicit labels belong to Elliptic++ and are not redistributed here.
 
 ## Citation
 
-...Revisiting Elliptic++ for Bitcoin Forensics: Feature Reconstruction and Leakage-Resistant Evaluation. arXiv e-prints (arXiv:2611.04000).
-
+Revisiting Elliptic++ for Bitcoin Forensics: Feature Reconstruction and Leakage-Resistant Evaluation.
