@@ -89,6 +89,7 @@ python notebooks/leakage_resistant_features.py \
     --cutoff-block 457734 \
     --out my_features.parquet
 ```
+As an example, one can download the address list of the BitcoinHeist ransomware dataset from the UCI repository (https://archive.ics.uci.edu/dataset/526) and pass it, or a subset of it, to the script as input. For a chosen cutoff block, the script then returns the 55 leakage-resistant features of these addresses.
 
 ### Input
 
