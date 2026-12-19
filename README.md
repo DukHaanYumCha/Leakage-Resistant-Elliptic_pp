@@ -85,11 +85,11 @@ Run from the repository root.
 
 ```bash
 python notebooks/leakage_resistant_features.py \
-    --addresses my_addresses.csv \
+    --addresses BitcoinHeistData.csv \
     --cutoff-block 457734 \
-    --out my_features.parquet
+    --out BitcoinHeistData.parquet
 ```
-As an example, one can download the address list of the BitcoinHeist ransomware dataset from the UCI repository (https://archive.ics.uci.edu/dataset/526) and pass it, or a subset of it, to the script as input. For a chosen cutoff block, the script then returns the 55 leakage-resistant features of these addresses.
+As an example, one can download the address list of the BitcoinHeist ransomware dataset (BitcoinHeistData.csv) from the UCI repository (https://archive.ics.uci.edu/dataset/526) and pass it, or a subset of it, to the script as input. For a chosen cutoff block (457734), the script then returns the 55 leakage-resistant features of these addresses.
 
 ### Input
 
